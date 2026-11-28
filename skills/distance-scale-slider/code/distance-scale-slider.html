@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>distance-scale-slider</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  section{padding:4rem 0}
+  .slider{display:flex;gap:1.5rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:2rem calc(50% - 11vw);scrollbar-width:none;cursor:grab}
+  .slider::-webkit-scrollbar{display:none}
+  .slider.is-dragging{scroll-snap-type:none;cursor:grabbing}
+  .person{flex:0 0 22vw;scroll-snap-align:center;transform-origin:50% 50%}
+  .person .img{aspect-ratio:4/5;border-radius:1rem}
+  .person h3{margin:1rem 0 0;font-size:1.5rem;font-weight:900;text-transform:uppercase;line-height:1.1}
+  .person p{margin:0;color:#999;font-size:.875rem}
+  .controls{display:flex;justify-content:center;gap:.75rem}
+  .controls button{width:3rem;height:3rem;border-radius:50%;background:#000;color:#fff;border:1px solid rgb(255 255 255/.25);font-size:1.25rem;cursor:pointer;transition:scale .3s}
+  .controls button:hover{scale:.9}
+  @media (max-width:767px){.slider{padding-inline:calc(50% - 35vw)}.person{flex-basis:70vw}}
+</style>
+</head>
+<body>
+<section>
+  <div class="slider" id="slider" role="region" aria-roledescription="carousel" aria-label="People" tabindex="0"></div>
+  <div class="controls">
+    <button type="button" data-prev aria-label="Previous">‹</button>
+    <button type="button" data-next aria-label="Next">›</button>
+  </div>
+</section>
+<script>
+(() => {
+  const PEOPLE = [['Ayla Moreno', 'Illustrator', 330], ['Kenji Hart', 'Motion designer', 200], ['Sara Okafor', 'Art director', 45],
+    ['Leo Brandt', '3D artist', 140], ['Mina Park', 'Photographer', 260], ['Tomás Reyes', 'Concept artist', 15]];
+  const ACCENTS = ['#ff3386', '#33d0ff', '#ffc533', '#03e65b'];
+  const s = document.getElementById('slider');
+  const cards = PEOPLE.map(([name, role, hue], i) => {
+    const a = document.createElement('article');
+    a.className = 'person'; a.tabIndex = -1;
+    a.innerHTML = `<div class="img" style="background:linear-gradient(160deg,hsl(${hue} 70% 55%),hsl(${hue + 40} 60% 20%))"></div>
+      <h3 style="color:${ACCENTS[i % ACCENTS.length]}">${name}</h3><p>${role}</p>`;
+    a.addEventListener('focus', () => a.scrollIntoView({ inline: 'center', block: 'nearest' }));
+    s.appendChild(a);
+    return a;
+  });
+
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const mid = s.scrollLeft + s.clientWidth / 2;
+    for (const c of cards) {
+      const t = Math.min(1, Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth);
+      c.style.transform = `scale(${1 - 0.15 * t})`;   // lerp(1, .85, t)
+      c.style.opacity = 1 - 0.55 * t;                 // lerp(1, .45, t)
+    }
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+  s.addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  update();
+
+  // mouse drag; touch scrolls natively
+  let dragging = false, startX = 0, startLeft = 0;
+  s.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse') return;
+    dragging = true; startX = e.clientX; startLeft = s.scrollLeft;
+    s.classList.add('is-dragging'); s.setPointerCapture(e.pointerId);
+  });
+  s.addEventListener('pointermove', e => { if (dragging) s.scrollLeft = startLeft - (e.clientX - startX); });
+  const end = () => { if (!dragging) return; dragging = false; s.classList.remove('is-dragging'); };
+  s.addEventListener('pointerup', end); s.addEventListener('pointercancel', end);
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step = dir => s.scrollBy({ left: dir * (cards[0].offsetWidth + 24), behavior: reduced ? 'auto' : 'smooth' });
+  document.querySelector('[data-prev]').onclick = () => step(-1);
+  document.querySelector('[data-next]').onclick = () => step(1);
+})();
+</script>
+</body>
+</html>

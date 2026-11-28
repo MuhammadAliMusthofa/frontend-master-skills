@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>masonry-prompt-cards</title>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  section{padding:4rem 4vw}
+  .masonry{columns:3;column-gap:1rem}
+  .card{break-inside:avoid;margin-bottom:1rem;border-radius:1rem;background:#111;overflow:hidden}
+  .card .img{width:100%}
+  .card .body{padding:1rem}
+  .card p{margin:0 0 .75rem;font-size:.75rem;color:#999;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .tag{display:inline-block;background:#03e65b;color:#000;font-weight:700;font-size:.75rem;border-radius:.35rem;padding:.25rem .5rem}
+  .js .card{opacity:0;transform:translateY(4rem);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i,0)*80ms)}
+  .js .card.is-in{opacity:1;transform:none}
+  @media (max-width:767px){.masonry{columns:2}}
+  @media (prefers-reduced-motion:reduce){.js .card{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<section><div class="masonry" id="grid"></div></section>
+<script>
+(() => {
+  const ITEMS = [
+    ['Neon koi swimming through a rainy night market, cinematic', 'Model A', '1/1', 330],
+    ['Brutalist library carved into a cliff at golden hour', 'Model B', '4/5', 30],
+    ['Paper-cut forest with layered depth and soft light', 'Model A', '16/9', 140],
+    ['Retro-futurist astronaut portrait, film grain', 'Model C', '3/4', 210],
+    ['Glass chess set on a mirror lake, macro', 'Model B', '1/1', 190],
+    ['Isometric tiny bakery, warm morning, clay render', 'Model A', '4/5', 45],
+    ['Storm over a field of sunflowers, oil painting', 'Model C', '16/9', 260],
+    ['Cyberpunk alley reflected in a puddle', 'Model B', '3/4', 290],
+    ['Minimal ceramic vase, studio light, beige backdrop', 'Model A', '1/1', 20],
+  ];
+  const grid = document.getElementById('grid');
+  ITEMS.forEach(([prompt, tag, ratio, hue], i) => {
+    const a = document.createElement('article');
+    a.className = 'card';
+    a.style.setProperty('--i', i % 3);
+    a.innerHTML = `<div class="img" style="aspect-ratio:${ratio};background:linear-gradient(135deg,hsl(${hue} 75% 55%),hsl(${hue + 50} 70% 30%))"></div>
+      <div class="body"><p>${prompt}</p><span class="tag">${tag}</span></div>`;
+    grid.appendChild(a);
+  });
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('is-in');
+    else if (e.boundingClientRect.top > 0) e.target.classList.remove('is-in');
+  }), { rootMargin: '0px 0px -8% 0px' });
+  grid.querySelectorAll('.card').forEach(c => io.observe(c));
+})();
+</script>
+</body>
+</html>

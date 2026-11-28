@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>focus-scale-rows</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .feature{overflow-x:clip}
+  .feature__inner{min-height:100vh;display:flex;align-items:center;gap:4rem;padding:0 4vw;transform:scale(var(--s,1));opacity:var(--o,1)}
+  .feature__inner:focus-within{opacity:1}
+  .feature__copy{flex:0 0 34%}
+  .feature__copy h2{margin:0 0 1rem;font:900 clamp(2rem,3.4vw,3.5rem)/.95 Archivo,system-ui,sans-serif;text-transform:uppercase}
+  .feature__copy p{margin:0 0 2rem;color:#999;font-size:1.125rem}
+  .btn{display:inline-block;border-radius:999px;padding:.9rem 1.4rem;background:#fff;color:#000;text-decoration:none}
+  .feature__media{position:relative;flex:1;height:70vh}
+  .feature__frame{position:absolute;inset:0;border-radius:2rem;overflow:hidden}
+  .feature__frame>div{position:absolute;inset:-6%;animation:kenburns 14s ease-in-out infinite alternate}
+  @keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2%,-2%)}}
+  .feature__banner{position:absolute;left:-12%;right:-6%;top:58%;padding:.1em .3em;background:var(--c);color:#000;
+    font:900 clamp(3rem,8vw,8rem)/.82 Archivo,system-ui,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;
+    transform:rotate(-9deg) translateX(var(--bx,0%))}
+  @media (max-width:1023px),(prefers-reduced-motion:reduce){
+    .feature__inner{flex-direction:column;align-items:stretch;gap:2rem;padding:4rem 1.25rem;min-height:0;transform:none;opacity:1}
+    .feature__copy{flex:none}
+    .feature__media{flex:none;height:60vh}
+    .feature__banner{transform:rotate(-9deg)}
+    .feature__frame>div{animation:none}
+  }
+</style>
+</head>
+<body>
+<main id="rows"></main>
+<script>
+(() => {
+  const ROWS = [
+    { title: 'Images that sell', body: 'Generate on-brand visuals in seconds, then refine every detail.', banner: 'IMAGES', color: '#ff3386' },
+    { title: 'Video in motion', body: 'Turn a still into a moving shot with camera paths you control.', banner: 'VIDEO ▶', color: '#ffc533' },
+    { title: 'Sound to match', body: 'Score every clip with music and effects that fit the mood.', banner: 'SOUND', color: '#03e65b' },
+  ];
+  const main = document.getElementById('rows');
+  const rows = ROWS.map(r => {
+    const sec = document.createElement('section');
+    sec.className = 'feature';
+    sec.innerHTML = `<div class="feature__inner"><div class="feature__copy"><h2>${r.title}</h2><p>${r.body}</p><a href="#" class="btn">Start now</a></div>
+      <div class="feature__media"><div class="feature__frame"><div style="background:radial-gradient(circle at 30% 30%,${r.color},#111 70%)"></div></div>
+      <div class="feature__banner" style="--c:${r.color}" aria-hidden="true">${r.banner}</div></div></div>`;
+    main.appendChild(sec);
+    return { sec, inner: sec.querySelector('.feature__inner'), banner: sec.querySelector('.feature__banner') };
+  });
+
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0)); return t * t * (3 - 2 * t); };
+  const mq = matchMedia('(max-width: 1023px), (prefers-reduced-motion: reduce)');
+  (function frame() {
+    requestAnimationFrame(frame);
+    if (mq.matches) return;
+    for (const { sec, inner, banner } of rows) {
+      const r = sec.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > innerHeight + 200) continue;
+      const d = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;   // signed distance from centre
+      inner.style.setProperty('--s', 1 - 0.1 * clamp(Math.abs(d)));
+      inner.style.setProperty('--o', 1 - smooth(0.3, 0.85, Math.abs(d)));
+      banner.style.setProperty('--bx', `${-d * 18}%`);                   // band drifts sideways
+    }
+  })();
+})();
+</script>
+</body>
+</html>

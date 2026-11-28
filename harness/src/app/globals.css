@@ -1,0 +1,5 @@
+@import "tailwindcss";
+/* generated/ is gitignored, so Tailwind's automatic detection skips it — register it explicitly */
+@source "../generated";
+
+html, body { background: #000; color: #fff; margin: 0; font-family: system-ui, sans-serif; }

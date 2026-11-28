@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>conic-ring-button</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;padding:2rem}
+  .crb{position:relative;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:1rem 1.5rem;
+    background:transparent;color:#fff;font:500 1.125rem/1.2 system-ui,sans-serif;cursor:pointer;transition:transform .3s cubic-bezier(0,0,.2,1)}
+  .crb:active{transform:scale(.95)}
+  .crb:focus-visible{outline:2px solid #6e60ee;outline-offset:3px}
+  .crb::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
+    background:conic-gradient(from var(--angle,180deg),rgb(255 255 255/.35) 0deg,rgb(255 255 255/.05) 90deg,rgb(255 255 255/.35) 180deg,rgb(255 255 255/.05) 270deg,rgb(255 255 255/.35) 360deg);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#fff 0 0) content-box exclude,linear-gradient(#fff 0 0)}
+  .crb--sm{padding:.5rem 1.25rem;font-size:.875rem}
+</style>
+</head>
+<body>
+<div class="row">
+  <button type="button" class="crb" data-ring>Learn more</button>
+  <button type="button" class="crb" data-ring>Developer API</button>
+  <button type="button" class="crb crb--sm" data-ring>Tutorial</button>
+</div>
+<script>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let px = 0, py = 0, queued = false;
+  addEventListener('pointermove', e => {
+    px = e.clientX; py = e.clientY;
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      document.querySelectorAll('[data-ring]').forEach(b => {
+        const r = b.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        const ang = Math.atan2(py - (r.top + r.height / 2), px - (r.left + r.width / 2)) * 180 / Math.PI + 90;
+        b.style.setProperty('--angle', `${ang.toFixed(1)}deg`);
+      });
+    });
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

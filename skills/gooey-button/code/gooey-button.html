@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gooey-button</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;padding:2rem}
+  .btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;
+    padding:1rem 1.5rem;font:500 1.125rem/1.2 system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .3s cubic-bezier(0,0,.2,1),background-color .2s}
+  .btn:active{transform:scale(.95)}
+  .btn:focus-visible{outline:2px solid #6e60ee;outline-offset:3px}
+  .btn--sm{padding:.5rem 1.25rem;font-size:.875rem}
+  .btn--primary{background:#fff;color:#000}
+  .btn--secondary{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgb(255 255 255/.35)}
+  .btn>canvas{position:absolute;top:-1px;left:-1px;width:calc(100% + 2px);height:calc(100% + 2px);pointer-events:none}
+  .btn>span{position:relative;z-index:1;transition:color .4s cubic-bezier(0,0,.2,1) .15s}
+  .btn--secondary.is-hover>span{color:#000}
+  @media (hover:none),(prefers-reduced-motion:reduce){
+    .btn>canvas{display:none}
+    .btn--primary:hover{background:#d9d6ff}
+    .btn--secondary:hover{background:#fff}.btn--secondary:hover>span{color:#000}
+  }
+</style>
+</head>
+<body>
+<div class="row">
+  <button type="button" class="btn btn--primary" data-gooey><span>Get started</span></button>
+  <button type="button" class="btn btn--secondary" data-gooey><span>Learn more</span></button>
+  <button type="button" class="btn btn--primary btn--sm" data-gooey><span>Log in</span></button>
+</div>
+<script>
+(() => {
+  if (matchMedia('(hover: none), (prefers-reduced-motion: reduce)').matches) return;
+  function gooey(btn, fill) {
+    const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); btn.prepend(c);
+    const ctx = c.getContext('2d');
+    const st = { x: 0, y: 0, tx: 0, ty: 0, r: 0, target: 0, raf: 0, t: 0 };
+    let w = 0, h = 0, dpr = 1;
+    const resize = () => { const r = btn.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); w = r.width + 2; h = r.height + 2; c.width = w * dpr; c.height = h * dpr; };
+    resize(); new ResizeObserver(resize).observe(btn);
+    function draw() {
+      st.t += 1 / 60; st.r += (st.target - st.r) * 0.12; st.x += (st.tx - st.x) * 0.2; st.y += (st.ty - st.y) * 0.2;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+      if (st.r > 0.5) {
+        ctx.fillStyle = fill; ctx.beginPath();
+        for (let i = 0, n = 56; i <= n; i++) {
+          const a = i / n * Math.PI * 2;
+          const rr = st.r * (1 + 0.07 * Math.sin(a * 3 + st.t * 6) + 0.04 * Math.sin(a * 5 - st.t * 4));
+          const px = st.x + Math.cos(a) * rr, py = st.y + Math.sin(a) * rr;
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.fill();
+      }
+      st.raf = Math.abs(st.target - st.r) > 0.5 ? requestAnimationFrame(draw) : 0;   // stop once settled
+    }
+    const kick = () => { if (!st.raf) st.raf = requestAnimationFrame(draw); };
+    const local = e => { const r = btn.getBoundingClientRect(); return [e.clientX - r.left + 1, e.clientY - r.top + 1]; };
+    btn.addEventListener('pointerenter', e => { [st.x, st.y] = local(e); st.tx = st.x; st.ty = st.y; st.target = Math.hypot(w, h) * 1.05; btn.classList.add('is-hover'); kick(); });
+    btn.addEventListener('pointermove', e => { [st.tx, st.ty] = local(e); });
+    btn.addEventListener('pointerleave', e => { [st.tx, st.ty] = local(e); st.target = 0; btn.classList.remove('is-hover'); kick(); });
+    btn.addEventListener('focus', () => { st.x = st.tx = w / 2; st.y = st.ty = h / 2; st.target = Math.hypot(w, h); btn.classList.add('is-hover'); kick(); });
+    btn.addEventListener('blur', () => { st.target = 0; btn.classList.remove('is-hover'); kick(); });
+  }
+  document.querySelectorAll('[data-gooey]').forEach(b => gooey(b, b.classList.contains('btn--primary') ? '#d9d6ff' : '#ffffff'));
+})();
+</script>
+</body>
+</html>

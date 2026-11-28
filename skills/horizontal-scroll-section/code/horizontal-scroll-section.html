@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>horizontal-scroll-section</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .hs{position:relative}
+  .hs__stage{position:sticky;top:0;height:100dvh;overflow:hidden;display:flex;align-items:center}
+  .hs__track{display:flex;gap:2rem;padding:0 8vw;will-change:transform}
+  .hs__panel{flex:0 0 70vw;height:70vh;border-radius:2rem;display:flex;align-items:flex-end;padding:2.5rem;font:900 clamp(2rem,6vw,5rem)/1 system-ui,sans-serif;text-transform:uppercase}
+  .hs__bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#fff;transform-origin:0 50%;transform:scaleX(0)}
+  .after{height:100vh;display:grid;place-items:center;color:rgb(255 255 255/.6)}
+  @media (max-width:1023px),(prefers-reduced-motion:reduce){
+    .hs{height:auto!important}
+    .hs__stage{position:static;height:auto;display:block;padding:4rem 0}
+    .hs__track{overflow-x:auto;scroll-snap-type:x mandatory;transform:none!important;scrollbar-width:none}
+    .hs__panel{flex-basis:85vw;height:60vh;scroll-snap-align:center}
+    .hs__bar{display:none}
+  }
+</style>
+</head>
+<body>
+<section class="hs" id="hs" aria-label="Process">
+  <div class="hs__stage">
+    <div class="hs__track" id="track"></div>
+    <div class="hs__bar" id="bar" aria-hidden="true"></div>
+  </div>
+</section>
+<section class="after">after the gallery</section>
+<script>
+(() => {
+  const wrap = document.getElementById('hs'), track = document.getElementById('track'), bar = document.getElementById('bar');
+  [['01 Brief', 260], ['02 Explore', 300], ['03 Refine', 340], ['04 Produce', 20], ['05 Ship', 160]].forEach(([t, h]) => {
+    const a = document.createElement('article');
+    a.className = 'hs__panel'; a.textContent = t;
+    a.style.background = `linear-gradient(135deg,hsl(${h} 80% 55%),hsl(${h + 40} 70% 25%))`;
+    track.appendChild(a);
+  });
+  const mq = matchMedia('(max-width: 1023px), (prefers-reduced-motion: reduce)');
+  let travel = 1, top = 0;
+  const measure = () => {
+    travel = Math.max(1, track.scrollWidth - innerWidth);
+    wrap.style.height = mq.matches ? '' : `${travel + innerHeight}px`;   // 1px of vertical scroll = 1px sideways
+    top = wrap.getBoundingClientRect().top + scrollY;
+  };
+  measure(); document.fonts.ready.then(measure); addEventListener('resize', measure); mq.addEventListener('change', measure);
+  (function frame() {
+    requestAnimationFrame(frame);
+    if (mq.matches) return;
+    const p = Math.min(1, Math.max(0, (scrollY - top) / travel));
+    track.style.transform = `translate3d(${-p * travel}px,0,0)`;
+    bar.style.transform = `scaleX(${p})`;
+  })();
+})();
+</script>
+</body>
+</html>

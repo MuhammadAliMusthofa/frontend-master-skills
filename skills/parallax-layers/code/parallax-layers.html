@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>parallax-layers</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .scene{position:relative;height:160vh;overflow:hidden;padding-top:40vh}
+  .layer{position:absolute;border-radius:50%;will-change:transform}
+  .scene h2{position:sticky;top:40vh;z-index:1;margin:0;text-align:center;font-size:clamp(2.5rem,8vw,7rem);font-weight:900;line-height:1;text-transform:uppercase}
+  .after{height:100vh;display:grid;place-items:center;color:rgb(255 255 255/.6)}
+</style>
+</head>
+<body>
+<section class="scene">
+  <div class="layer" data-speed="-0.3" aria-hidden="true" style="left:8%;top:18%;width:22rem;height:22rem;background:radial-gradient(circle at 30% 30%,hsl(260 90% 65%),hsl(290 80% 35%))"></div>
+  <div class="layer" data-speed="0.15" aria-hidden="true" style="left:62%;top:12%;width:16rem;height:16rem;background:radial-gradient(circle at 30% 30%,hsl(190 90% 65%),hsl(220 80% 35%))"></div>
+  <div class="layer" data-speed="0.4" aria-hidden="true" style="left:70%;top:58%;width:10rem;height:10rem;background:radial-gradient(circle at 30% 30%,hsl(330 90% 65%),hsl(360 80% 35%))"></div>
+  <div class="layer" data-speed="0.6" aria-hidden="true" style="left:18%;top:66%;width:7rem;height:7rem;background:radial-gradient(circle at 30% 30%,hsl(40 90% 65%),hsl(70 80% 35%))"></div>
+  <h2>Depth on scroll</h2>
+</section>
+<section class="after">keep scrolling</section>
+<script>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layers = [...document.querySelectorAll('[data-speed]')].map(el => ({ el, speed: +el.dataset.speed, y0: 0 }));
+  const measure = () => layers.forEach(L => { L.el.style.transform = ''; const r = L.el.getBoundingClientRect(); L.y0 = r.top + scrollY + r.height / 2; });
+  measure(); addEventListener('resize', measure);
+  (function frame() {
+    requestAnimationFrame(frame);
+    for (const L of layers) {
+      const d = L.y0 - (scrollY + innerHeight / 2);
+      if (Math.abs(d) > innerHeight * 1.5) continue;              // only layers near the viewport
+      const off = Math.max(-240, Math.min(240, d * L.speed));
+      L.el.style.transform = `translate3d(0,${off}px,0)`;
+    }
+  })();
+})();
+</script>
+</body>
+</html>

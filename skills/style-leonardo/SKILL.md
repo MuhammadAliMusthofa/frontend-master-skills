@@ -30,7 +30,8 @@ Full tables (all colours, type scale with line-heights, spacing, breakpoints, mo
 | colour | bg `#000`, text `#fff`, body `#ededed`, muted `#999`; accents purple `#6e60ee`, green `#03e65b`, yellow `#ffc533`, hot pink `#ff3386`, cyan `#33d0ff`; glass `rgb(0 0 0/.1–.25)` + blur, borders `rgb(255 255 255/.1)` |
 | fonts | display **Archivo** variable (`wdth 62..125`, weight 900, uppercase, `font-stretch: 125%`, condensed walls/numbers at `62%`); body **DM Sans** 500 |
 | fluid root | `html{font-size:clamp(8px,5.626vw,25px)}` · `≥640px: 2.42vw` · `≥1160px: .9375vw` |
-| type | `--text-14 clamp(8px,.77rem,22px)` · `--text-22 clamp(12px,1.2222rem,36px)` · `--text-46 clamp(24px,2.55rem,65px)` · `--text-90 clamp(32px,5rem,150px)` · `--text-130 clamp(50px,7.2222rem,240px)`; step down on phones (display 46 → 22, body 22 → 14) |
+| type | `--text-14 clamp(8px,.77rem,22px)` · `--text-22 clamp(12px,1.2222rem,36px)` · `--text-46 clamp(24px,2.55rem,65px)` · `--text-90 clamp(32px,5rem,150px)` · `--text-130 clamp(50px,7.2222rem,240px)` |
+| type steps | the fluid root makes rem *larger* on phones, so step roles down explicitly: section headlines `22 → 48 (≥640) → 130 (≥1160)`; feature headings `22 → 28 → 46`; body `12 → 14 → 22`; below 640px every button drops to `padding: .7rem 1.1rem` with a `--text-14` label, and the header logo/nav use fixed px. Skipping this is the usual cause of horizontal overflow on phones. |
 | radius | media `1–2rem`, scatter images `.5rem`, pills `999px`, tombstone `1.5rem 1.5rem 20rem 20rem` |
 | breakpoints | sm 640 · md 768 · lg 1024 (3D hero on) · xl 1160 · 2xl 1280 |
 | easing | `--ease-out cubic-bezier(0,0,.2,1)` · `--ease-in-out cubic-bezier(.4,0,.2,1)` · `--ease-expo cubic-bezier(.16,1,.3,1)` |

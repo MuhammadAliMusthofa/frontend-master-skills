@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hex-prism-carousel</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .hex{position:relative;height:min(62vw,100vh);perspective:40vw;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:pan-y;cursor:grab}
+  .hex:active{cursor:grabbing}
+  .hex__prism{--w:50vw;position:relative;width:var(--w);height:100%;transform-style:preserve-3d;transform:rotateY(var(--rot,180deg));transition:transform 1.1s cubic-bezier(.16,1,.3,1)}
+  .hex__prism.is-dragging{transition:none}
+  .hex__side{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;pointer-events:none;
+    transform:rotateY(calc(var(--i)*60deg)) translateZ(calc(var(--w)*.866)) rotateY(180deg)}
+  .stat{color:var(--c);text-align:center;font-family:Archivo,system-ui,sans-serif;font-weight:900;text-transform:uppercase}
+  .stat b{display:block;font-stretch:62%;font-size:24vw;line-height:.8}
+  .stat small{display:block;font-size:3.4vw;line-height:.9}
+  .arrow{position:absolute;top:50%;translate:0 -50%;z-index:2;width:3rem;height:3rem;border-radius:50%;background:#000;color:#fff;border:1px solid rgb(255 255 255/.25);font-size:1.25rem;cursor:pointer;transition:scale .3s}
+  .arrow:hover{scale:.9}
+  .arrow--prev{left:1vw}.arrow--next{right:1vw}
+  .live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (max-width:767px){
+    .hex{height:95vw;perspective:55vw}.hex__prism{--w:80vw}   /* apothem 69vw > perspective 55vw: camera stays inside */
+    .stat b{font-size:34vw}.stat small{font-size:5vw}
+    .arrow{top:auto;bottom:.5rem;translate:none}
+  }
+  @media (prefers-reduced-motion:reduce){.hex__prism{transition:none}}
+</style>
+</head>
+<body>
+<section aria-label="Key numbers">
+  <div class="hex" id="hex" role="region" aria-roledescription="carousel">
+    <div class="hex__prism" id="prism"></div>
+    <button type="button" class="arrow arrow--prev" data-prev aria-label="Previous">‹</button>
+    <button type="button" class="arrow arrow--next" data-next aria-label="Next">›</button>
+    <p class="live" id="live" aria-live="polite"></p>
+  </div>
+</section>
+<script>
+(() => {
+  const STATS = [
+    { value: '12K+', label: 'Projects', color: '#33d0ff' },
+    { value: '40', label: 'Countries', color: '#ffc533' },
+    { value: '98%', label: 'Retention', color: '#03e65b' },
+    { value: '250+', label: 'Integrations', color: '#ff3386' },
+  ];
+  const hex = document.getElementById('hex'), prism = document.getElementById('prism'), live = document.getElementById('live');
+  [...STATS, ...STATS].slice(0, 6).forEach((s, i) => {          // 4 stats on 6 faces: repeat two
+    const side = document.createElement('div');
+    side.className = 'hex__side'; side.style.setProperty('--i', i); side.setAttribute('aria-hidden', 'true');
+    side.innerHTML = `<div class="stat" style="--c:${s.color}"><b>${s.value}</b><small>${s.label}</small></div>`;
+    prism.appendChild(side);
+  });
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let rot = 180, startX = 0, startRot = 0, dragging = false, auto;
+  const set = v => {
+    prism.style.setProperty('--rot', `${v}deg`);
+    const k = ((Math.round((180 - v) / 60) % 6) + 6) % 6 % STATS.length;
+    live.textContent = `${STATS[k].value} ${STATS[k].label} — ${k + 1} of ${STATS.length}`;
+  };
+  const snap = () => { rot = Math.round((rot - 180) / 60) * 60 + 180; set(rot); };
+  const go = dir => { rot -= dir * 60; set(rot); };
+  const play = () => { clearInterval(auto); if (!reduced) auto = setInterval(() => go(1), 3500); };
+  hex.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    dragging = true; startX = e.clientX; startRot = rot;
+    prism.classList.add('is-dragging'); hex.setPointerCapture(e.pointerId); clearInterval(auto);
+  });
+  hex.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    rot = startRot + (e.clientX - startX) * (60 / (innerWidth * 0.35)); set(rot);
+  });
+  const end = () => { if (!dragging) return; dragging = false; prism.classList.remove('is-dragging'); snap(); play(); };
+  hex.addEventListener('pointerup', end); hex.addEventListener('pointercancel', end);
+  hex.addEventListener('mouseenter', () => clearInterval(auto)); hex.addEventListener('mouseleave', play);
+  hex.addEventListener('focusin', () => clearInterval(auto)); hex.addEventListener('focusout', play);
+  document.querySelector('[data-prev]').onclick = () => { go(-1); play(); };
+  document.querySelector('[data-next]').onclick = () => { go(1); play(); };
+  set(rot); play();
+})();
+</script>
+</body>
+</html>

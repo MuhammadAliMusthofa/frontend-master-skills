@@ -1,0 +1,7 @@
+{
+  "name": "frontend-master",
+  "description": "A growing vocabulary of modern UI components, animations and effects. Call one with /frontend-master:<name>, browse with /frontend-master:vocab, add more with /frontend-master:learn-and-update.",
+  "version": "0.1.0",
+  "author": { "name": "Ali Ryu" },
+  "keywords": ["frontend", "animation", "ui", "components", "design-vocabulary"]
+}

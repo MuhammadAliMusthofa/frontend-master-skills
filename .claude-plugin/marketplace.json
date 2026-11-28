@@ -1,0 +1,17 @@
+{
+  "name": "frontend-master",
+  "owner": {
+    "name": "Ali Ryu"
+  },
+  "metadata": {
+    "description": "frontend-master: a growing vocabulary of modern UI components, animations and effects as Claude Code skills."
+  },
+  "plugins": [
+    {
+      "name": "frontend-master",
+      "source": "./",
+      "description": "Modern UI vocabulary: components, animations and effects as callable skills.",
+      "version": "0.1.0"
+    }
+  ]
+}

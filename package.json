@@ -1,0 +1,15 @@
+{
+  "name": "frontend-master",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test",
+    "index": "node scripts/build-index.mjs",
+    "validate": "node scripts/validate.mjs",
+    "preview": "node scripts/preview.mjs",
+    "harness": "node scripts/harness.mjs",
+    "shoot": "node scripts/shoot.mjs"
+  },
+  "devDependencies": { "playwright-core": "^1.65.1" }
+}

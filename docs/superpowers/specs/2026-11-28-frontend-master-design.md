@@ -142,7 +142,7 @@ Ada satu bagian `## styles` yang berisi daftar skill `style-*`. Header file beri
 
 Deskripsinya sempit: terpicu oleh `/frontend-master:learn-and-update …` atau kalimat seperti "pelajari ini dan masukkan ke frontend-master".
 
-1. **Cari repo:** baca env `FRONTEND_MASTER_REPO`. Kalau tidak ada, tanya path dan jelaskan cara menyimpannya. Jalankan `git pull` (kalau ada remote) sebelum menulis.
+1. **Cari repo:** urutan: (a) env `FRONTEND_MASTER_REPO`; (b) plugin root skill ini sendiri (dua folder di atas base directory skill) kalau berisi `.git` dan `scripts/validate.mjs` — ini berlaku saat plugin dimuat langsung dari repo (`--plugin-dir` atau junction di `~/.claude/skills/frontend-master`); (c) tanya path ke pengguna. Jangan pernah menulis ke `~/.claude/plugins/cache`. Jalankan `git pull` (kalau ada remote) sebelum menulis.
 2. **Bedah input:**
    - **URL:** buka di browser yang tersedia; screenshot di beberapa posisi scroll + state hover; baca DOM, computed style, `@keyframes`, transition, dan library yang dimuat. Angka → *measured*.
    - **Gambar:** analisis visual (layout, spacing, radius, warna, tipe). Angka → *estimated*, `motion-verified: false`.
@@ -170,7 +170,7 @@ Peringatan (exit 0): SKILL.md > 300 baris, `sources` kosong.
 
 ## 9. Starter set
 
-**Fase 1 — pecahan `frontend-leonardo-ai` (17 entri + style):**
+**Fase 1 — pecahan `frontend-leonardo-ai` (18 entri + style):**
 
 | Kategori | Entri |
 |---|---|
@@ -190,6 +190,7 @@ Peringatan (exit 0): SKILL.md > 300 baris, `sources` kosong.
 1. `validate.mjs` dan `build-index.mjs` lolos.
 2. **Setiap entri:** kode vanilla diekstrak menjadi halaman HTML lalu di-screenshot di 1440×900 dan 390×844, plus state dari bagian *Verify*. Console harus bersih. Versi React dicek dengan `next build` di proyek scratch yang memuat semua komponen.
 3. **Plugin:** `/plugin marketplace add D:\learning\frontend-master` → `/plugin install frontend-master`. Pastikan `/frontend-master:card-stack`, router `vocab`, dan `learn-and-update` tersedia; router menemukan entri dari permintaan yang tidak menyebut nama.
+   Uji cepat tanpa install permanen: `claude -p --plugin-dir D:\learning\frontend-master "<prompt>"`. Mode pengembangan permanen (opsional, butuh izin): junction `~/.claude/skills/frontend-master` → repo, dimuat sebagai `frontend-master@skills-dir`.
 4. **Leonardo:** bangun halaman starter dengan `style-leonardo`, lalu bandingkan screenshot dengan versi skill lama di posisi scroll yang sama. Setelah cocok dan pengguna setuju, hapus `~/.claude/skills/frontend-leonardo-ai`.
 5. **learn-and-update:** uji dengan satu URL nyata dan satu screenshot sampai entri tertulis dan validasi lolos.
 

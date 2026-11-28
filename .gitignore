@@ -1,0 +1,9 @@
+node_modules/
+.preview/
+.shots/
+.parity/
+harness/node_modules/
+harness/.next/
+harness/next-env.d.ts
+harness/tsconfig.tsbuildinfo
+harness/src/generated/

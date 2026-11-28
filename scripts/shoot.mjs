@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// npm run shoot -- <file.html> --out <dir> [--sizes 1440x900,390x844] [--scroll 0,600]
+// npm run shoot -- <file.html or http(s) URL> --out <dir> [--sizes 1440x900,390x844] [--scroll 0,600]
 //   [--hover <selector>] [--click <selector>] [--press <Key>] [--wait 900] [--reduced-motion]
 // Drives the installed Chrome via playwright-core. Exit 1 on console/page errors or horizontal overflow.
 import { chromium } from 'playwright-core';
@@ -42,7 +42,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: values['reduced-motion'] ? 'reduce' : 'no-preference' });
     page.on('pageerror', e => problems.push(`[${size}] page error: ${e.message}`));
     page.on('console', m => { if (m.type() === 'error') problems.push(`[${size}] console error: ${m.text()}`); });
-    await page.goto(pathToFileURL(resolve(file)).href, { waitUntil: 'networkidle' });
+    await page.goto(/^https?:\/\//.test(file) ? file : pathToFileURL(resolve(file)).href, { waitUntil: 'networkidle' });
     await page.waitForTimeout(1200);
     for (const y of values.scroll.split(',').map(Number)) {
       await page.evaluate(v => window.scrollTo(0, v), y);

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>card-stack</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:3rem;padding:4rem 1rem}
+  .stack{position:relative;width:min(22rem,80vw);aspect-ratio:3/4;border-radius:1.5rem;outline:none}
+  .stack:focus-visible{box-shadow:0 0 0 2px rgb(255 255 255/.6)}
+  .card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:1.75rem;border-radius:1.5rem;
+    transform-origin:50% 100%;touch-action:pan-y;user-select:none;cursor:grab;box-shadow:0 25px 50px -12px rgb(0 0 0/.6)}
+  .card:active{cursor:grabbing}
+  .card h3{margin:0;font-size:1.5rem}.card p{margin:.5rem 0 0;color:rgb(255 255 255/.8)}
+  .controls{display:flex;gap:.75rem}
+  .controls button{width:3rem;height:3rem;border-radius:999px;border:1px solid rgb(255 255 255/.25);background:none;color:#fff;font-size:1.1rem;cursor:pointer}
+  .controls [data-next]{background:#fff;color:#000;border-color:#fff}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="stack" id="stack" role="region" aria-roledescription="card stack" aria-label="Highlights" tabindex="0"></div>
+  <p class="sr-only" id="live" aria-live="polite"></p>
+  <div class="controls">
+    <button type="button" data-prev aria-label="Previous card">←</button>
+    <button type="button" data-next aria-label="Next card">→</button>
+  </div>
+</div>
+<script>
+(() => {
+  const CARDS = [
+    { title: 'Ship faster', body: 'Ideas to production in days, not quarters.', hue: 260 },
+    { title: 'Design in motion', body: 'Every interaction tuned to feel right.', hue: 330 },
+    { title: 'Built to scale', body: 'From the first user to the millionth.', hue: 190 },
+    { title: 'Measured, not guessed', body: 'Decisions backed by real numbers.', hue: 40 },
+    { title: 'Yours to keep', body: 'Clean code your team can own.', hue: 140 },
+  ];
+  const OUT = '450ms cubic-bezier(.4,0,.2,1)', SPRING = '550ms cubic-bezier(.34,1.56,.64,1)';
+  const RISE = 'transform 400ms cubic-bezier(.16,1,.3,1), opacity 300ms ease';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const depth = k => { const d = Math.min(k, 3); return `translateY(${d * 14}px) scale(${1 - d * 0.06})`; };
+  const stack = document.getElementById('stack'), live = document.getElementById('live');
+  const els = CARDS.map(c => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.style.background = `linear-gradient(135deg,hsl(${c.hue} 80% 60%),hsl(${c.hue + 40} 80% 45%))`;
+    el.innerHTML = `<h3>${c.title}</h3><p>${c.body}</p>`;
+    stack.appendChild(el);
+    return el;
+  });
+  let order = els.map((_, i) => i), busy = false, drag = null;
+
+  function layout() {
+    order.forEach((i, k) => {
+      const el = els[i];
+      el.style.zIndex = order.length - k; el.style.transition = RISE;
+      el.style.transform = depth(k); el.style.opacity = k > 2 ? 0 : 1;
+      el.setAttribute('aria-hidden', k ? 'true' : 'false');
+    });
+    live.textContent = `${CARDS[order[0]].title}, card ${order[0] + 1} of ${CARDS.length}`;
+  }
+  function dismiss(dir) {
+    if (busy) return;
+    busy = true;
+    const i = order[0], el = els[i];
+    if (reduced) el.style.transition = 'opacity 200ms ease';
+    else { el.style.transition = `transform ${OUT}, opacity ${OUT}`; el.style.transform = `translateX(${dir * 150}%) rotate(${dir * 24}deg)`; }
+    el.style.opacity = 0;
+    setTimeout(() => {
+      el.style.transition = 'none'; el.style.transform = depth(3); void el.offsetWidth;
+      order = [...order.slice(1), i]; busy = false; layout();
+    }, reduced ? 200 : 450);
+  }
+  function back() {
+    if (busy) return;
+    const i = order[order.length - 1], el = els[i];
+    if (!reduced) { el.style.transition = 'none'; el.style.transform = 'translateX(-150%) rotate(-24deg)'; el.style.opacity = 0; void el.offsetWidth; }
+    order = [i, ...order.slice(0, -1)]; layout();
+  }
+  stack.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.card');
+    if (!el || el !== els[order[0]] || busy) return;
+    el.setPointerCapture(e.pointerId); el.style.transition = 'none';
+    drag = { el, x0: e.clientX, y0: e.clientY, samples: [[e.timeStamp, e.clientX]] };
+  });
+  stack.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    drag.el.style.transform = `translate(${dx}px, ${dy * 0.2}px) rotate(${dx * 0.06}deg)`;
+    drag.samples.push([e.timeStamp, e.clientX]);
+    while (drag.samples.length > 2 && e.timeStamp - drag.samples[0][0] > 80) drag.samples.shift();
+  });
+  const end = e => {
+    if (!drag) return;
+    const { el, x0, samples } = drag; drag = null;
+    const dx = e.clientX - x0, [t0, sx] = samples[0], v = (e.clientX - sx) / Math.max(1, e.timeStamp - t0);
+    if (Math.abs(dx) > el.offsetWidth * 0.3 || Math.abs(v) > 0.6) dismiss((Math.abs(dx) > 4 ? dx : v) >= 0 ? 1 : -1);
+    else { el.style.transition = `transform ${SPRING}`; el.style.transform = depth(0); }
+  };
+  stack.addEventListener('pointerup', end);
+  stack.addEventListener('pointercancel', end);
+  document.getElementById('wrap').addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); dismiss(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
+  });
+  document.querySelector('[data-next]').addEventListener('click', () => dismiss(1));
+  document.querySelector('[data-prev]').addEventListener('click', back);
+  layout();
+})();
+</script>
+</body>
+</html>

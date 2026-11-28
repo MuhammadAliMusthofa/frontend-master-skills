@@ -19,6 +19,7 @@ export function kindOf(dir) {
 }
 
 export function loadSkills(skillsDir) {
+  if (!existsSync(skillsDir)) return [];
   return readdirSync(skillsDir)
     .filter(d => statSync(join(skillsDir, d)).isDirectory())
     .sort()

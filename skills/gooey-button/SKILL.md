@@ -6,7 +6,7 @@ metadata:
   category: interaction
   aliases: [liquid-fill-button, blob-hover-button]
   deps: [none]
-  related: [conic-ring-button]
+  related: [conic-ring-button, magnetic-button]
   sources: ["https://leonardo.ai (studied 2026-11)", "frontend-leonardo-ai skill"]
   motion-verified: true
   updated: 2026-11-28

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tilt-card</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .tilt{position:relative;perspective:900px;display:inline-block}
+  .tilt__card{position:relative;width:min(20rem,80vw);aspect-ratio:3/4;transform-style:preserve-3d;box-shadow:0 20px 40px rgb(0 0 0/.4);border-radius:1.25rem}
+  .tilt__face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:linear-gradient(150deg,hsl(260 80% 60%),hsl(310 70% 30%))}
+  .tilt__glare{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgb(255 255 255/.22),transparent 60%);mix-blend-mode:overlay;pointer-events:none}
+  .tilt__content{position:absolute;inset:auto 1.5rem 1.5rem;transform:translateZ(40px)}
+  .tilt__content p{margin:0;color:rgb(255 255 255/.7);font-size:.875rem}
+  .tilt__content h3{margin:0;font-size:1.875rem;font-weight:900;text-transform:uppercase}
+  .probe{position:absolute;left:.75rem;top:.75rem;width:1rem;height:1rem}   /* demo-only */
+</style>
+</head>
+<body>
+<div class="tilt" data-tilt>
+  <div class="tilt__card">
+    <div class="tilt__face"></div>
+    <div class="tilt__glare"></div>
+    <div class="tilt__content"><p>Collector edition</p><h3>Tilt me</h3></div>
+  </div>
+  <span class="probe" data-tilt-demo-corner aria-hidden="true"></span>
+</div>
+<script>
+(() => {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function tilt(w) {
+    const c = w.querySelector('.tilt__card');
+    let rx = 0, ry = 0, s = 1, tx = 0, ty = 0, ts = 1, gx = 50, gy = 50, ny = 0, raf = 0;
+    const frame = () => {
+      rx += (tx - rx) * 0.1; ry += (ty - ry) * 0.1; s += (ts - s) * 0.1;
+      c.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(${s})`;
+      c.style.setProperty('--gx', `${gx}%`); c.style.setProperty('--gy', `${gy}%`);
+      c.style.boxShadow = `0 ${20 + ny * 10}px 40px rgb(0 0 0/.4)`;
+      raf = Math.abs(tx - rx) + Math.abs(ty - ry) + Math.abs(ts - s) > 0.01 ? requestAnimationFrame(frame) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    w.addEventListener('pointermove', e => {
+      const r = c.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width * 2 - 1;
+      ny = (e.clientY - r.top) / r.height * 2 - 1;
+      tx = -ny * 12; ty = nx * 12; ts = 1.03;
+      gx = (nx + 1) / 2 * 100; gy = (ny + 1) / 2 * 100;
+      kick();
+    });
+    w.addEventListener('pointerleave', () => { tx = ty = ny = 0; ts = 1; kick(); });
+  }
+  document.querySelectorAll('[data-tilt]').forEach(tilt);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>magnetic-button</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .wrap{position:relative}
+  .magnetic{display:inline-flex;border:0;border-radius:999px;padding:1.1rem 1.8rem;background:#fff;color:#000;font:600 1.125rem system-ui,sans-serif;cursor:pointer}
+  .magnetic:focus-visible{outline:2px solid #6e60ee;outline-offset:4px}
+  .magnetic>span{display:inline-block}
+  .magnetic.is-home,.magnetic.is-home>span{transition:translate .7s cubic-bezier(.22,1.4,.36,1)}
+  .probe{position:absolute;left:-1.5rem;top:-1.5rem;width:1rem;height:1rem}   /* demo-only: lets a screenshot tool hover near the corner */
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button type="button" class="magnetic" data-magnetic><span>Let's talk</span></button>
+  <span class="probe" data-magnet-probe aria-hidden="true"></span>
+</div>
+<script>
+(() => {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const clamp = v => Math.max(-24, Math.min(24, v));
+  function magnetic(b, strength = 0.35) {
+    const l = b.firstElementChild;
+    let px = -1e4, py = -1e4, x = 0, y = 0, raf = 0;
+    const frame = () => {
+      const r = b.getBoundingClientRect();
+      const cx = r.left + r.width / 2 - x, cy = r.top + r.height / 2 - y;          // centre at rest
+      const inside = px > r.left - x - 40 && px < r.right - x + 40 && py > r.top - y - 40 && py < r.bottom - y + 40;
+      if (!inside) { b.classList.add('is-home'); b.style.translate = l.style.translate = '0px 0px'; x = y = 0; raf = 0; return; }
+      b.classList.remove('is-home');
+      x += (clamp((px - cx) * strength) - x) * 0.15;
+      y += (clamp((py - cy) * strength) - y) * 0.15;
+      b.style.translate = `${x}px ${y}px`;
+      l.style.translate = `${x * 0.43}px ${y * 0.43}px`;                             // label .15 extra
+      raf = requestAnimationFrame(frame);
+    };
+    addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(frame); }, { passive: true });
+  }
+  document.querySelectorAll('[data-magnetic]').forEach(b => magnetic(b));
+})();
+</script>
+</body>
+</html>

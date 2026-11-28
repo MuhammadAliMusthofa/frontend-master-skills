@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cursor-follower</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif;text-align:center}
+  p{max-width:28rem;margin:0 auto 2rem;color:rgb(255 255 255/.7);font-size:1.125rem}
+  a{color:#fff;font-size:2.25rem;font-weight:900;text-transform:uppercase;text-underline-offset:8px}
+  .cursor-dot,.cursor-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%;opacity:0;transition:opacity .3s}
+  .cursor-dot{width:8px;height:8px;background:#fff}
+  .cursor-ring{width:40px;height:40px;transition:opacity .3s,width .25s,height .25s,border-radius .25s}
+  .cursor-ring>i{position:absolute;inset:0;border-radius:inherit;border:1.5px solid #fff;transition:transform .25s,background .25s}
+  .is-visible{opacity:1}
+  .cursor-ring.is-link{mix-blend-mode:difference}.cursor-ring.is-link>i{transform:scale(1.6);background:#fff}
+  .cursor-ring.is-text{width:2px;height:28px;border-radius:1px}.cursor-ring.is-text>i{border:0;background:#fff}
+  .cursor-ring.is-down>i{transform:scale(.8)}
+</style>
+</head>
+<body>
+<div>
+  <p data-cursor="text">Move over this paragraph — the ring becomes a text bar.</p>
+  <a href="#" data-cursor="link">Hover this link</a>
+</div>
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"><i></i></div>
+<script>
+(() => {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const dot = document.querySelector('.cursor-dot'), ring = document.querySelector('.cursor-ring');
+  const k = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.18;
+  let px = -100, py = -100, rx = -100, ry = -100, raf = 0;
+  const frame = () => {
+    rx += (px - rx) * k; ry += (py - ry) * k;
+    dot.style.transform = `translate3d(${px}px,${py}px,0) translate(-50%,-50%)`;
+    ring.style.transform = `translate3d(${rx}px,${ry}px,0) translate(-50%,-50%)`;
+    raf = requestAnimationFrame(frame);
+  };
+  addEventListener('pointermove', e => {
+    px = e.clientX; py = e.clientY;
+    dot.classList.add('is-visible'); ring.classList.add('is-visible');
+    if (!raf) raf = requestAnimationFrame(frame);
+  }, { passive: true });
+  addEventListener('pointerover', e => {
+    const kind = e.target.closest('[data-cursor]')?.dataset.cursor;
+    ring.classList.toggle('is-link', kind === 'link'); ring.classList.toggle('is-text', kind === 'text');
+  });
+  addEventListener('pointerdown', () => ring.classList.add('is-down'));
+  addEventListener('pointerup', () => ring.classList.remove('is-down'));
+  document.documentElement.addEventListener('pointerleave', () => {
+    dot.classList.remove('is-visible'); ring.classList.remove('is-visible'); cancelAnimationFrame(raf); raf = 0;
+  });
+})();
+</script>
+</body>
+</html>

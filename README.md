@@ -55,3 +55,14 @@ claude -p --plugin-dir . "<prompt>"  # try the plugin without installing it
 - Long code lives in `skills/<entry>/code/` and is referenced from the entry's React / Vanilla sections.
 - Set `FRONTEND_MASTER_REPO` to this folder so `learn-and-update` writes here (it also detects the repo when the plugin is loaded with `--plugin-dir`).
 - `build-index.mjs`, `validate.mjs` and `scripts/lib/*` have no npm dependencies; Node ≥ 18.
+
+## Verified (2026-11-28)
+
+With the plugin loaded via `claude -p --plugin-dir .`:
+
+- A session sees only `frontend-master:vocab`, `frontend-master:learn-and-update` and `frontend-master:style-leonardo` in its skill list — the 30 entries stay out of context until called (real always-on cost ≈ 540 tokens; `claude plugin details` over-estimates it as ~3.6k because it counts every description).
+- `/frontend-master:card-stack` builds a working page from the entry (screenshot states matched its Verify list).
+- A vague request ("cards flicked away one by one" + "letters that unscramble") is routed to `card-stack` and `text-scramble`.
+- `learn-and-update` resolves the repo from the plugin root, proposes, and writes nothing until approved.
+- All 30 vanilla demos and all 30 React components render at 1440×900 and 390×844 with no console errors and no horizontal overflow.
+- `style-leonardo` rebuilt the original Leonardo-style starter from entries only, matching it section by section.

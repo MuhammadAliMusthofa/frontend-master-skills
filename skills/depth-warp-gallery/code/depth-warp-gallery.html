@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>depth-warp-gallery</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .hero{position:relative;height:300dvh}
+  .stage{position:sticky;top:0;height:100dvh;overflow:hidden;display:grid;place-items:center}
+  .caption{position:relative;z-index:5;margin:0;font:900 clamp(1.5rem,3vw,3rem)/1 system-ui,sans-serif;text-transform:uppercase;text-align:center}
+  .scatter{position:absolute;inset:0;perspective:1000px;opacity:0;pointer-events:none}
+  .scatter__item{position:absolute;left:50%;top:50%;width:var(--w);aspect-ratio:3/4;translate:-50% -50%}
+  .scatter__inner{position:absolute;inset:0;border-radius:.5rem;overflow:hidden;will-change:transform,opacity;backface-visibility:hidden;opacity:0}
+  @media (max-width:1023px),(prefers-reduced-motion:reduce){
+    .hero{height:auto}
+    .stage{position:relative;height:auto;display:flex;flex-direction:column;gap:2rem;padding:5rem 1rem}
+    .scatter{position:relative;inset:auto;opacity:1;perspective:none;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;width:100%}
+    .scatter__item{position:relative;left:auto;top:auto;translate:none;width:auto}
+    .scatter__item:nth-child(n+7){display:none}
+    .scatter__inner{position:relative;aspect-ratio:3/4;opacity:1;transform:none!important}
+  }
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+  <div class="stage">
+    <p class="caption">Fly through<br>the gallery</p>
+    <div class="scatter" id="scatter" aria-hidden="true"></div>
+  </div>
+</section>
+<script>
+(() => {
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const fract = v => v - Math.floor(v);
+  const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0)); return t * t * (3 - 2 * t); };
+
+  const hero = document.getElementById('hero'), scatter = document.getElementById('scatter');
+  const items = Array.from({ length: 15 }, (_, i) => {
+    const el = document.createElement('div');
+    el.className = 'scatter__item';
+    el.style.setProperty('--w', [120, 160, 180, 200][i % 4] + 'px');
+    const inner = document.createElement('div');
+    inner.className = 'scatter__inner';
+    const hue = (i * 24) % 360;
+    inner.style.background = `linear-gradient(135deg,hsl(${hue} 80% 60%),hsl(${hue + 40} 80% 40%))`;
+    el.appendChild(inner); scatter.appendChild(el);
+    return { inner, a: i * 2.39996, phase: fract(i * 0.618), dist: 55 + (i % 5) * 9, zMax: 300 + (i % 4) * 190, sMax: 1 + (i % 4) * 0.95 };
+  });
+
+  const mq = matchMedia('(max-width: 1023px), (prefers-reduced-motion: reduce)');
+  let top = 0, h = 1;
+  const measure = () => { const r = hero.getBoundingClientRect(); top = r.top + scrollY; h = r.height; };
+  measure(); addEventListener('resize', measure); mq.addEventListener('change', measure);
+  (function frame() {
+    requestAnimationFrame(frame);
+    if (mq.matches) { scatter.style.opacity = ''; return; }
+    const p = clamp((scrollY - top) / (h - innerHeight));
+    scatter.style.opacity = smooth(0.2, 0.45, p) * (1 - smooth(0.86, 1, p));
+    const local = clamp((p - 0.18) / 0.82) * 1.25;              // 1.25 cycles over the stage
+    for (const it of items) {
+      const t = fract(it.phase + local);
+      it.inner.style.transform = `translate3d(${Math.cos(it.a) * t * it.dist}vw,${Math.sin(it.a) * t * it.dist * 0.6}vh,${t * it.zMax}px) scale(${lerp(0.55, it.sMax, t)})`;
+      it.inner.style.opacity = smooth(0, 0.12, t) * (1 - smooth(0.72, 1, t));   // invisible at the wrap point
+    }
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>typographic-tunnel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<style>
+  :root{--accent:#6e60ee}
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#fff;font:500 16px/1.5 "DM Sans",system-ui,sans-serif}
+  .hero{position:relative;z-index:2;height:300dvh;margin-bottom:-35vh}
+  .stage{position:sticky;top:0;height:100dvh;overflow:hidden}
+  /* perspective + opacity on .tunnel; the preserve-3d chain below must carry no opacity/filter/mask/overflow */
+  .tunnel{position:absolute;inset:0;perspective:1000px;will-change:opacity}
+  .walls{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+  .wall{--depth:1800px;position:absolute;display:flex;flex-direction:column;justify-content:center;color:var(--accent);
+    font:900 1em/.78 Archivo,system-ui,sans-serif;text-transform:uppercase;white-space:nowrap;backface-visibility:hidden}
+  .wall--left,.wall--right{top:0;width:var(--depth);height:100%;font-stretch:62%;font-size:40vh;padding:0 4vh}
+  .wall--left{left:0;transform-origin:0 50%;transform:rotateY(90deg);align-items:flex-start;mask-image:linear-gradient(90deg,#000 30%,transparent 90%)}
+  .wall--right{right:0;transform-origin:100% 50%;transform:rotateY(-90deg);align-items:flex-end;mask-image:linear-gradient(270deg,#000 30%,transparent 90%)}
+  .wall--top,.wall--bottom{left:0;width:100%;height:var(--depth);font-stretch:125%;font-size:21vw;align-items:center}
+  .wall--top{top:0;transform-origin:50% 0;transform:rotateX(-90deg);justify-content:flex-start;mask-image:linear-gradient(180deg,#000 25%,transparent 80%)}
+  .wall--bottom{bottom:0;transform-origin:50% 100%;transform:rotateX(90deg);justify-content:flex-end;font-size:17vw;mask-image:linear-gradient(0deg,#000 25%,transparent 80%)}
+  .content{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 1.5rem}
+  .content h1{margin:0 0 1rem;font:900 clamp(2rem,4.5vw,4.5rem)/.92 Archivo,system-ui,sans-serif;font-stretch:112%;text-transform:uppercase}
+  .content p{margin:0 0 2rem;color:#999}
+  .ctas{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center}
+  .btn{border-radius:999px;padding:1rem 1.5rem;font-weight:500;color:#fff;text-decoration:none;border:2px solid rgb(255 255 255/.35)}
+  .btn--primary{background:#fff;color:#000;border-color:#fff}
+  .wordmark{display:none}
+  .next{position:relative;z-index:3;min-height:100vh;background:#0a0a0a;display:grid;place-items:center;color:#999}
+  @media (max-width:1023px),(prefers-reduced-motion:reduce){
+    .hero{height:auto;margin-bottom:0}
+    .stage{position:relative;height:auto;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6rem 1rem 3rem}
+    .tunnel{display:none}
+    .wordmark{display:block;margin:0;width:100%;text-align:center;color:var(--accent);font:900 11vw/.82 Archivo,system-ui,sans-serif;font-stretch:62%;text-transform:uppercase}
+    .content{position:relative;inset:auto;padding:2rem 0}
+  }
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+  <div class="stage">
+    <div class="tunnel" id="tunnel" aria-hidden="true">
+      <div class="walls" id="walls">
+        <div class="wall wall--top"><span>YOUR</span><span>BRAND</span></div>
+        <div class="wall wall--bottom"><span>YOURS</span><span>TO CREATE</span></div>
+        <div class="wall wall--left"><span>YOUR</span><span>IDEAS</span></div>
+        <div class="wall wall--right"><span>YOUR</span><span>TOOLS</span></div>
+      </div>
+    </div>
+    <p class="wordmark" aria-hidden="true">YOUR IDEAS<br>YOUR TOOLS<br>YOURS TO CREATE</p>
+    <div class="content">
+      <h1>Make what you imagine</h1>
+      <p>One headline, two calls to action — the walls frame them.</p>
+      <div class="ctas"><a href="#" class="btn btn--primary">Start now</a><a href="#" class="btn">Learn more</a></div>
+    </div>
+  </div>
+</section>
+<section class="next">the next section overlaps the hero's tail</section>
+<script>
+(() => {
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const hero = document.getElementById('hero'), tunnel = document.getElementById('tunnel'), walls = document.getElementById('walls');
+  const mq = matchMedia('(max-width: 1023px), (prefers-reduced-motion: reduce)');
+  let top = 0, h = 1;
+  const measure = () => { const r = hero.getBoundingClientRect(); top = r.top + scrollY; h = r.height; };
+  measure(); document.fonts.ready.then(measure); addEventListener('resize', measure); mq.addEventListener('change', measure);
+  (function frame() {
+    requestAnimationFrame(frame);
+    if (mq.matches) return;
+    const p = clamp((scrollY - top) / (h - innerHeight));
+    const w = clamp(p / 0.333);                       // first third of the hero
+    walls.style.transform = `translate3d(0,0,${500 * w}px) rotate(${45 * w}deg) scale(${1 + 0.6 * w})`;
+    tunnel.style.opacity = 1 - w;
+  })();
+})();
+</script>
+</body>
+</html>

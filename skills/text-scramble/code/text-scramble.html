@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>text-scramble</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif;padding:0 1.5rem}
+  h2{margin:0;font:700 clamp(1.75rem,6vw,5rem)/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.02em;white-space:pre;cursor:default}
+  .dim{opacity:.5}
+</style>
+</head>
+<body>
+<h2 data-scramble>DESIGN VOCABULARY</h2>
+<script>
+(() => {
+  const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!<>-_\\/[]{}=+*^?#';
+  const esc = c => c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : c;
+  const rnd = () => CHARS[Math.floor(Math.random() * CHARS.length)];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function scramble(el, duration = 800) {
+    const text = el.textContent;
+    el.setAttribute('aria-label', text);
+    el.innerHTML = `<span aria-hidden="true">${[...text].map(esc).join('')}</span>`;
+    const inner = el.firstElementChild;
+    let running = false;
+    const run = () => {
+      if (running || reduced) return;
+      running = true;
+      const q = [...text].map(to => { const start = to === ' ' ? 0 : Math.random() * 0.4 * duration; return { to, start, end: to === ' ' ? 0 : start + (0.3 + Math.random() * 0.3) * duration, ch: rnd() }; });
+      const t0 = performance.now();
+      const frame = now => {
+        const t = now - t0; let html = '', done = 0;
+        for (const it of q) {
+          if (t >= it.end) { html += esc(it.to); done++; }
+          else if (it.to === ' ') html += ' ';
+          else { if (t >= it.start && Math.random() < 0.28) it.ch = rnd(); html += `<span class="dim">${esc(it.ch)}</span>`; }
+        }
+        inner.innerHTML = html;
+        if (done < q.length) requestAnimationFrame(frame); else running = false;
+      };
+      requestAnimationFrame(frame);
+    };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { run(); io.disconnect(); } }, { threshold: 0.6 });
+    io.observe(el);
+    el.addEventListener('pointerenter', run);
+  }
+  document.querySelectorAll('[data-scramble]').forEach(el => scramble(el));
+})();
+</script>
+</body>
+</html>

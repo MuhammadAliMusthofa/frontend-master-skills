@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>split-text-reveal</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  section{min-height:90vh;display:grid;place-items:center;padding:0 1.5rem}
+  h2{margin:0;max-width:64rem;text-align:center;font-size:clamp(2.25rem,7vw,6.5rem);font-weight:900;line-height:1.05;text-transform:uppercase}
+  .mask{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em}
+  .mask>span{display:inline-block;transform:translateY(110%);transition:transform .9s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i)*var(--stagger))}
+  .word{display:inline-block;white-space:nowrap}
+  .is-in .mask>span{transform:none}
+  .line{display:block}
+  @media (prefers-reduced-motion:reduce){.mask>span{transform:none;transition:none}}
+</style>
+</head>
+<body>
+<section><h2 data-split="words">Motion that reads like language</h2></section>
+<section><h2 data-split="lines">Lines rise one after another, calm and editorial</h2></section>
+<section><h2 data-split="chars">Characters</h2></section>
+<script>
+(() => {
+  const STAGGER = { lines: 120, words: 60, chars: 18 };
+  const wrap = (content, i) => `<span class="mask"><span style="--i:${i}">${content}</span></span>`;
+
+  function split(el, mode) {
+    const text = el.dataset.text || el.textContent.trim();
+    el.dataset.text = text;
+    el.setAttribute('aria-label', text);
+    el.style.setProperty('--stagger', STAGGER[mode] + 'ms');
+    const words = text.split(' ');
+    let i = 0;
+    if (mode === 'chars') {
+      el.innerHTML = `<span aria-hidden="true">${words.map(w => `<span class="word">${[...w].map(c => wrap(c, i++)).join('')}</span>`).join(' ')}</span>`;
+    } else if (mode === 'words') {
+      el.innerHTML = `<span aria-hidden="true">${words.map(w => wrap(w, i++)).join(' ')}</span>`;
+    } else {
+      // lines: lay words out, group by offsetTop, then wrap each line in one mask
+      el.innerHTML = `<span aria-hidden="true">${words.map(w => `<span class="word">${w}</span>`).join(' ')}</span>`;
+      const lines = [];
+      let top = null;
+      el.querySelectorAll('.word').forEach(w => {
+        if (w.offsetTop !== top) { lines.push([]); top = w.offsetTop; }
+        lines[lines.length - 1].push(w.textContent);
+      });
+      el.innerHTML = `<span aria-hidden="true">${lines.map(l => `<span class="line">${wrap(l.join(' '), i++)}</span>`).join('')}</span>`;
+    }
+  }
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.3 });
+  const els = [...document.querySelectorAll('[data-split]')];
+  const all = () => els.forEach(el => split(el, el.dataset.split));
+  document.fonts.ready.then(() => { all(); els.forEach(el => io.observe(el)); });
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => els.filter(el => el.dataset.split === 'lines').forEach(el => split(el, 'lines')), 150); });
+})();
+</script>
+</body>
+</html>

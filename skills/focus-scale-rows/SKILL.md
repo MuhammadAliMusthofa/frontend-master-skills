@@ -6,7 +6,7 @@ metadata:
   category: scroll
   aliases: [synchronized-feature-rows, center-focus-sections, feature-rows]
   deps: [none]
-  related: [scale-in-media]
+  related: [scale-in-media, typewriter-pill]
   sources: ["https://leonardo.ai (studied 2026-11)", "frontend-leonardo-ai skill"]
   motion-verified: true
   updated: 2026-11-28

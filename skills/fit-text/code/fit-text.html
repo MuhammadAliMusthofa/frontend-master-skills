@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fit-text</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .links{display:flex;gap:2rem;flex-wrap:wrap;padding:0 4vw;color:#999;font-size:.875rem}
+  footer{overflow:hidden;padding:4rem 4vw 2rem}
+  .fit{display:inline-block;white-space:nowrap;font:900 1em/.8 Archivo,system-ui,sans-serif;font-stretch:125%;text-transform:uppercase;color:#6e60ee}
+</style>
+</head>
+<body>
+<div class="links"><span>Product</span><span>Company</span><span>Resources</span><span>Legal</span></div>
+<footer><span class="fit">YOURBRAND</span></footer>
+<script>
+  const fit = el => {
+    const p = el.parentElement, cs = getComputedStyle(p);
+    const inner = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    el.style.fontSize = '100px';
+    el.style.fontSize = `${100 * inner / el.getBoundingClientRect().width * 0.995}px`;
+  };
+  document.querySelectorAll('.fit').forEach(el => {
+    fit(el);
+    document.fonts.ready.then(() => fit(el));
+    new ResizeObserver(() => fit(el)).observe(el.parentElement);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>typewriter-pill</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  section{padding:4rem 4vw}
+  .media{position:relative;height:70vh;border-radius:2rem;overflow:hidden;background:radial-gradient(circle at 30% 30%,#ff3386,#2a0d3a 55%,#000)}
+  .prompt-pill{position:absolute;left:50%;bottom:12%;translate:-50% 0;margin:0;max-width:90%;padding:1rem 1.6rem;border-radius:1.25rem;
+    border:1px solid rgb(255 255 255/.45);background:rgb(0 0 0/.25);backdrop-filter:blur(10px);
+    font-size:clamp(1rem,2vw,1.75rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .caret{display:inline-block;width:2px;height:1em;margin-left:2px;translate:0 .15em;background:#fff;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.caret{animation:none}}
+</style>
+</head>
+<body>
+<section>
+  <div class="media">
+    <p class="prompt-pill" id="pill"><span aria-hidden="true" data-typewriter='["a neon koi in a rainy night market","brutalist library carved into a cliff","paper-cut forest at golden hour"]'></span><span class="caret" aria-hidden="true"></span></p>
+  </div>
+</section>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-typewriter]').forEach(el => {
+    const lines = JSON.parse(el.dataset.typewriter), pill = el.parentElement;
+    let li = 0, ci = 0, del = false, timer = 0, running = false;
+    const tick = () => {
+      if (reduced) { el.textContent = lines[li]; pill.setAttribute('aria-label', lines[li]); li = (li + 1) % lines.length; timer = setTimeout(tick, 3000); return; }
+      const line = lines[li];
+      pill.setAttribute('aria-label', line);
+      ci += del ? -1 : 1;
+      el.textContent = line.slice(0, ci);
+      let wait = del ? 25 : 45;
+      if (!del && ci === line.length) { del = true; wait = 1600; }
+      else if (del && ci === 0) { del = false; li = (li + 1) % lines.length; wait = 400; }
+      timer = setTimeout(tick, wait);
+    };
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) { running = true; tick(); }
+      else if (!e.isIntersecting && running) { running = false; clearTimeout(timer); }
+    }).observe(el.closest('.media') || el);
+  });
+})();
+</script>
+</body>
+</html>

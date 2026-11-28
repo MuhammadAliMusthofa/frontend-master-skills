@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>velocity-marquee</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .spacer{height:40vh;display:grid;place-items:center;color:#999}
+  .marquee{--fade:10rem;display:flex;overflow:hidden;
+    mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent)}
+  .track{display:flex;flex:none;align-items:center;gap:15rem;padding-right:15rem;will-change:transform}
+  .track span{white-space:nowrap;font-size:1.875rem;font-weight:900;text-transform:uppercase;color:rgb(255 255 255/.8)}
+  .tall{height:150vh}
+  @media (max-width:767px){.track{gap:6rem;padding-right:6rem}}
+</style>
+</head>
+<body>
+<div class="spacer">trusted by</div>
+<section aria-label="Trusted by">
+  <div class="marquee" id="marquee"><div class="track" id="track"></div></div>
+</section>
+<div class="tall"></div>
+<script>
+(() => {
+  const ITEMS = ['NORTHWIND', 'VELOCE', 'springly', 'ORBITAL', 'KITE&CO', 'MERIDIAN'];
+  const marquee = document.getElementById('marquee'), track = document.getElementById('track');
+  const add = () => ITEMS.forEach(t => { const s = document.createElement('span'); s.textContent = t; track.appendChild(s); });
+  do add(); while (track.offsetWidth < innerWidth * 2);       // > 2 viewports wide
+  const clone = track.cloneNode(true); clone.removeAttribute('id'); clone.setAttribute('aria-hidden', 'true');
+  marquee.appendChild(clone);
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let x = 0, w = track.offsetWidth, lastY = scrollY, paused = false;
+  addEventListener('resize', () => { w = track.offsetWidth; });
+  document.fonts.ready.then(() => { w = track.offsetWidth; });
+  marquee.addEventListener('mouseenter', () => paused = true);
+  marquee.addEventListener('mouseleave', () => paused = false);
+  (function frame() {
+    requestAnimationFrame(frame);
+    const v = scrollY - lastY; lastY = scrollY;                // or lenis.velocity
+    if (paused) return;
+    x -= 0.6 + Math.min(Math.abs(v) * 0.25, 12);               // scrolling makes it surge
+    if (x <= -w) x += w;
+    track.style.transform = clone.style.transform = `translate3d(${x}px,0,0)`;
+  })();
+})();
+</script>
+</body>
+</html>

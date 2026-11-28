@@ -53,17 +53,18 @@ When the stat is half visible, its number animates from 0 to the target over 1.8
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-type Stat = { value: number; prefix?: string; suffix?: string; label: string };
+type Stat = { value: number; prefix?: string; suffix?: string; label: string; locale?: string };
 const DEMO: Stat[] = [
   { value: 12480, suffix: "+", label: "Projects shipped" },
   { value: 98.6, suffix: "%", label: "Uptime" },
   { value: 4.9, prefix: "★ ", label: "Average rating" },
 ];
 
-function Counter({ value, prefix = "", suffix = "", label }: Stat) {
+function Counter({ value, prefix = "", suffix = "", label, locale = "en-US" }: Stat) {
   const el = useRef<HTMLDivElement>(null);
   const decimals = (String(value).split(".")[1] ?? "").length;
-  const fmt = new Intl.NumberFormat(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  // explicit locale: with SSR, `undefined` formats with the server's locale and then the browser's → hydration error
+  const fmt = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   const final = `${prefix}${fmt.format(value)}${suffix}`;
   const [shown, setShown] = useState(`${prefix}${fmt.format(0)}${suffix}`);
 
@@ -89,7 +90,7 @@ function Counter({ value, prefix = "", suffix = "", label }: Stat) {
 
   return (
     <div ref={el} aria-label={`${final} ${label}`} className="text-center">
-      <div aria-hidden="true" className="inline-block text-[clamp(2.5rem,7vw,6rem)] font-black tabular-nums leading-none" style={{ minWidth: `${final.length}ch` }}>{shown}</div>
+      <div aria-hidden="true" className="inline-block text-[clamp(2.25rem,5.5vw,5rem)] font-black tabular-nums leading-none" style={{ minWidth: `${final.length}ch` }}>{shown}</div>
       <p aria-hidden="true" className="mt-2 text-sm uppercase tracking-widest text-white/60">{label}</p>
     </div>
   );
@@ -123,6 +124,7 @@ num.textContent = prefix + fmt.format(v) + suffix;
 ## Mobile & performance
 
 - Stack stats vertically below 640px; keep the reserved width so lines do not wrap mid-count.
+- **SSR gotcha (Next.js):** always pass an explicit locale to `Intl.NumberFormat` (`"en-US"`, or the page's locale). With `undefined`, the server formats with its own locale and the browser with the user's, so the first render differs and React throws a hydration error (#418).
 - One rAF per counter for 1.8s, once; negligible.
 
 ## Variants

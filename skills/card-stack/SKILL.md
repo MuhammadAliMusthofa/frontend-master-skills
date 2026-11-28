@@ -6,7 +6,7 @@ metadata:
   category: component
   aliases: [stacked-cards, swipe-deck, tinder-cards]
   deps: [none]
-  related: []
+  related: [distance-scale-slider, tilt-card]
   sources: ["general knowledge"]
   motion-verified: false
   updated: 2026-11-28

@@ -5,7 +5,7 @@ A growing vocabulary of modern UI components, animations and effects for Claude 
 ## Install (team)
 
 ```
-/plugin marketplace add <git-url-of-this-repo>
+/plugin marketplace add MuhammadAliMusthofa/frontend-master-skills
 /plugin install frontend-master@frontend-master
 ```
 

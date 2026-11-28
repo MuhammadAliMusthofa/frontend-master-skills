@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>scroll-scrub-stage</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#fff;font:500 16px/1.5 system-ui,sans-serif}
+  .pin{height:300dvh;position:relative}
+  .pin>.stage{position:sticky;top:0;height:100dvh;overflow:hidden;display:grid;place-items:center}
+  .box{width:14rem;height:7rem;display:grid;place-items:center;border-radius:1.5rem;background:linear-gradient(135deg,#8b5cf6,#d946ef);font-weight:900;font-size:1.875rem;letter-spacing:.1em}
+  .bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#fff;transform-origin:0 50%;transform:scaleX(0)}
+  .hint{position:absolute;top:2rem;margin:0;color:rgb(255 255 255/.6);font-size:.875rem}
+  .after{height:100vh;display:grid;place-items:center;color:rgb(255 255 255/.6)}
+  html.is-static .pin{height:auto}
+  html.is-static .pin>.stage{position:static;height:70vh}
+  html.is-static .bar{transform:scaleX(1)}
+</style>
+</head>
+<body>
+<section class="pin" data-measure id="pin">
+  <div class="stage">
+    <p class="hint">scroll — progress turns, then grows</p>
+    <div class="box" id="box">SCRUB</div>
+    <div class="bar" id="bar"></div>
+  </div>
+</section>
+<section class="after">after the stage</section>
+<script>
+(() => {
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const root = document.documentElement;
+
+  // one loop, cached layout, small pure updaters
+  const updaters = [];
+  const onFrame = fn => updaters.push(fn);
+  (function frame(t) { const y = scrollY; for (const fn of updaters) fn(y, t); requestAnimationFrame(frame); })(0);
+
+  const layout = new Map();
+  function measure() {
+    document.querySelectorAll('[data-measure]').forEach(el => {
+      const r = el.getBoundingClientRect();
+      layout.set(el, { top: r.top + scrollY, height: r.height });
+    });
+  }
+  const mq = matchMedia('(max-width: 1023px), (prefers-reduced-motion: reduce)');
+  const setMode = () => { root.classList.toggle('is-static', mq.matches); measure(); };
+  setMode();
+  mq.addEventListener('change', setMode);
+  addEventListener('resize', measure);
+  document.fonts.ready.then(measure);
+
+  const pin = document.getElementById('pin'), box = document.getElementById('box'), bar = document.getElementById('bar');
+  onFrame(y => {
+    if (root.classList.contains('is-static')) { box.style.transform = ''; return; }
+    const L = layout.get(pin);
+    const p = clamp((y - L.top) / (L.height - innerHeight));
+    const a = clamp(p / 0.5), b = clamp((p - 0.5) / 0.5);   // two sub-ranges of one progress
+    box.style.transform = `rotate(${180 * a}deg) scale(${1 + 0.8 * b})`;
+    bar.style.transform = `scaleX(${p})`;
+  });
+})();
+</script>
+</body>
+</html>

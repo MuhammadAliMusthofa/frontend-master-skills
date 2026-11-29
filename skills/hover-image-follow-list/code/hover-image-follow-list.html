@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>hover-image-follow-list</title>
+<style>
+  :root{--accent:#455ce9;--ink:#1c1d20;--show:transform .4s cubic-bezier(.76,0,.24,1)}
+  html,body{margin:0;background:#f2f1ee;color:var(--ink);font-family:system-ui,sans-serif}
+  main{padding:20vh 8vw}
+  .eyebrow{margin:0 0 1.5rem;font-size:12px;text-transform:uppercase;letter-spacing:.1em;opacity:.5}
+  ul{list-style:none;margin:0;padding:0;border-bottom:1px solid rgba(0,0,0,.15)}
+  li{border-top:1px solid rgba(0,0,0,.15)}
+  li a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:4.5vh 0;color:inherit;text-decoration:none;transition:opacity .4s}
+  .title{font-size:clamp(32px,6vw,88px);font-weight:500;line-height:1;transition:transform .4s}
+  .service{font-size:14px;transition:transform .4s}
+  ul.hovering li a{opacity:.4}
+  ul.hovering li.on a{opacity:1}
+  li.on .title{transform:translateX(-10px)}
+  li.on .service{transform:translateX(10px)}
+  .follow{position:fixed;left:0;top:0;pointer-events:none}
+  .win{width:400px;height:320px;overflow:hidden;transform:translate(-50%,-50%) scale(0);transition:var(--show)}
+  .strip{height:100%;transition:transform .6s cubic-bezier(.45,0,.55,1)}
+  .strip div{height:100%}
+  .view{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:14px;transform:translate(-50%,-50%) scale(0);transition:var(--show)}
+  .live .win,.live .view{transform:translate(-50%,-50%) scale(1)}
+  .live.pressed .view{transform:translate(-50%,-50%) scale(.9)}
+</style></head>
+<body>
+  <main>
+    <p class="eyebrow">Recent work</p>
+    <ul id="list"></ul>
+  </main>
+  <div id="fx" aria-hidden="true">
+    <div class="follow" id="winPos"><div class="win"><div class="strip" id="strip"></div></div></div>
+    <div class="follow" id="btnPos"><div class="view">View</div></div>
+  </div>
+<script>
+  const rows = [
+    { title: 'Northwind', service: 'Design & Development', hue: 210 },
+    { title: 'Halo Labs', service: 'Interaction', hue: 330 },
+    { title: 'Avalon', service: 'Brand & Web', hue: 30 },
+    { title: 'Quartz', service: 'Development', hue: 150 },
+  ];
+  const list = document.getElementById('list'), strip = document.getElementById('strip'), fx = document.getElementById('fx');
+  list.innerHTML = rows.map(r => `<li><a href="#"><span class="title">${r.title}</span><span class="service">${r.service}</span></a></li>`).join('');
+  strip.innerHTML = rows.map(r => `<div style="background:radial-gradient(circle at 30% 30%,hsl(${r.hue} 70% 70%),hsl(${r.hue + 40} 60% 30%))"></div>`).join('');
+  const enabled = matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth > 540;
+  if (!enabled) fx.remove();
+  else {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const winPos = document.getElementById('winPos'), btnPos = document.getElementById('btnPos');
+    const m = { x: innerWidth / 2, y: innerHeight / 2 }, w = { ...m }, b = { ...m };
+    addEventListener('pointermove', e => { m.x = e.clientX; m.y = e.clientY; });
+    list.addEventListener('pointerenter', () => { fx.classList.add('live'); list.classList.add('hovering'); });
+    list.addEventListener('pointerleave', () => { fx.classList.remove('live'); list.classList.remove('hovering'); list.querySelector('.on')?.classList.remove('on'); });
+    list.querySelectorAll('li').forEach((li, k) => li.addEventListener('pointerenter', () => {
+      list.querySelector('.on')?.classList.remove('on'); li.classList.add('on');
+      strip.style.transform = `translateY(${-k * 100}%)`;
+    }));
+    addEventListener('mousedown', () => fx.classList.add('pressed'));
+    addEventListener('mouseup', () => fx.classList.remove('pressed'));
+    let last = performance.now();
+    (function tick(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      const f = k => reduced ? 1 : 1 - (1 - 1 / k) ** (dt * 120);
+      w.x += (m.x - w.x) * f(12); w.y += (m.y - w.y) * f(12);
+      b.x += (m.x - b.x) * f(7); b.y += (m.y - b.y) * f(7);
+      winPos.style.translate = `${w.x}px ${w.y}px`;
+      btnPos.style.translate = `${b.x}px ${b.y}px`;
+      requestAnimationFrame(tick);
+    })(last);
+  }
+</script>
+</body>
+</html>

@@ -7,9 +7,9 @@ metadata:
   aliases: [logo-marquee, infinite-marquee, ticker]
   deps: [none]
   related: [smooth-scroll, fit-text]
-  sources: ["https://leonardo.ai (studied 2026-11)", "frontend-leonardo-ai skill"]
+  sources: ["https://leonardo.ai (studied 2026-11)", "frontend-leonardo-ai skill", "https://dennissnellenberg.com (studied 2026-11)"]
   motion-verified: true
-  updated: 2026-11-28
+  updated: 2026-11-30
 ---
 
 # velocity-marquee
@@ -134,6 +134,7 @@ Full demo: `code/velocity-marquee.html` (fills copies to > 2 viewports at runtim
 - **css-only** — no velocity: `@keyframes marquee { to { transform: translateX(-50%) } }` on a track holding two copies, `30s linear infinite`.
 - **reverse-row** — a second row moving right (`x += …`) for a woven look.
 - **lenis-velocity** — read `lenis.velocity` from the page's `smooth-scroll` instance instead of the scroll delta.
+- **scroll-direction** — the row keeps a constant speed but reverses whenever the page's scroll direction changes: a looping timeline (track + clone, `xPercent` 0 → −100, `ease: none`) whose `timeScale` is tweened to `+1` / `−1` on each direction flip (GSAP `gsap.to(tl, { timeScale: dir })`, or lerp a `dir` multiplier on the per-frame `x` step without GSAP). Giant single-line name 18s per loop, secondary row 10s in reverse. *(measured)*
 
 ## Verify
 

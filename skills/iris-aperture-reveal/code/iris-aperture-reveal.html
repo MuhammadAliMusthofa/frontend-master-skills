@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>iris-aperture-reveal</title>
+<style>
+  html,body{margin:0;background:#101010;color:#e7e2d8;font-family:system-ui,sans-serif}
+  .pad{height:70vh;display:grid;place-items:center;opacity:.6}
+  .eye{position:relative;height:250vh}
+  .stage{position:sticky;top:0;height:100lvh;overflow:hidden}
+  .panel{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,#b9b2a3,#8f887a);clip-path:path('M0,0 Z')}
+  .iris{position:absolute;left:50%;top:50%;width:min(62vh,80vw);aspect-ratio:1;border-radius:50%;background:#121212;display:grid;place-items:center;
+    box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 80px rgba(0,0,0,.6);transform:translate(-50%,-50%) scale(.7);will-change:transform}
+  .copy{max-width:70%;text-align:center;opacity:0}
+  h2{margin:0;font:300 clamp(32px,4.5vw,60px)/1.05 Georgia,serif}
+  p{margin:1rem 0 0;font-size:14px;line-height:1.6;opacity:.8}
+  @media (prefers-reduced-motion: reduce){.eye{height:100vh}}
+</style></head>
+<body>
+  <div class="pad">Scroll to open</div>
+  <section class="eye" id="eye">
+    <div class="stage">
+      <div class="panel" id="panel"></div>
+      <div class="iris" id="iris">
+        <div class="copy" id="copy">
+          <h2><em>Signal</em> domains</h2>
+          <p>Markets, technology and research unified into one layer of continuous awareness.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="pad">Next section</div>
+<script>
+  const section = document.getElementById('eye'), panel = document.getElementById('panel');
+  const iris = document.getElementById('iris'), copy = document.getElementById('copy');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  let raf = 0;
+  function update() {
+    raf = 0;
+    const r = section.getBoundingClientRect();
+    const p = still ? 1 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    const t = ease(Math.min(1, p / .6));
+    const W = panel.clientWidth, H = panel.clientHeight, cy = H / 2;
+    const h = (innerWidth < 768 ? .42 : .45) * H * t;
+    panel.style.clipPath = `path("M0,${cy} Q${W / 2},${cy - 2 * h} ${W},${cy} Q${W / 2},${cy + 2 * h} 0,${cy} Z")`;
+    iris.style.transform = `translate(-50%,-50%) scale(${.7 + .3 * t})`;
+    copy.style.opacity = still ? 1 : Math.min(1, Math.max(0, (p - .35) / .25));
+  }
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+  update();
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+</script>
+</body>
+</html>

@@ -7,9 +7,9 @@ metadata:
   aliases: [magnet-button, cursor-pull-button, magnetic-hover]
   deps: [none]
   related: [gooey-button, cursor-follower]
-  sources: ["general knowledge"]
+  sources: ["general knowledge", "https://dennissnellenberg.com (studied 2026-11)"]
   motion-verified: false
-  updated: 2026-11-28
+  updated: 2026-11-30
 ---
 
 # magnetic-button
@@ -91,6 +91,7 @@ Full demo: `code/magnetic-button.html` (`magnetic(el, strength)` for every `[dat
 
 - **icon** — a 3.5rem round icon button with `strength .5` for a stronger pull.
 - **with-gooey** — combine with `gooey-button` (pull on the wrapper, blob inside).
+- **circle-fill** — round or pill magnetic buttons with `overflow: hidden` and an oval fill (`width 150%; height 200%; top −50%; left −25%; border-radius 50%`) resting at `translateY(−76%)`. Enter: `startAt y 76%` → `0%`, `.6s` power2.inOut (≈ `cubic-bezier(.45,0,.55,1)`), label colour → white in `.3s` power3.in. Leave: fill → `−76%` (exits upward) `.6s`, label back after `.3s` delay. Pull `strength 100` (offset ÷ width × 100 px), release `1.5s` elastic.out on both button and label; disabled ≤ 540px. *(measured)*
 
 ## Verify
 

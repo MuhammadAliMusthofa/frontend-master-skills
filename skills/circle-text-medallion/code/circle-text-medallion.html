@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>circle-text-medallion</title>
+<style>
+  :root{--ink:#d9d2c3}
+  html,body{margin:0;background:#0e0e0e;color:var(--ink);font-family:system-ui,sans-serif}
+  section{overflow-x:clip;padding:6rem 0}
+  h2{margin:0 0 3rem;text-align:center;font:300 clamp(40px,7vw,96px)/1 Georgia,serif}
+  .row{display:flex;justify-content:center;gap:2vw}
+  .ctm{display:block;flex-shrink:0;width:min(46vw,620px);color:var(--ink);outline:none}
+  .row .ctm:first-child{margin-left:-18vw}.row .ctm:last-child{margin-right:-18vw}
+  .ctm svg{display:block;width:100%;overflow:visible}
+  .disc{transform-box:fill-box;transform-origin:center;transition:transform .4s cubic-bezier(.24,1,.36,1)}
+  .ctm:hover .disc,.ctm:focus-visible .disc{transform:scale(1.1)}
+  .spin{transform-origin:200px 200px;animation:rot 30s linear infinite}
+  @keyframes rot{to{transform:rotate(1turn)}}
+  .ring-text{font-size:9px;letter-spacing:3.6px;text-transform:uppercase;fill:currentColor;fill-opacity:.55}
+  .title{font:italic 34px Georgia,serif;fill:currentColor}
+  @media (prefers-reduced-motion: reduce){.spin{animation:none}.disc{transition:none}}
+  @media (max-width:767px){.row{flex-direction:column;align-items:center;gap:2rem}.ctm{width:min(86vw,420px)}.row .ctm:first-child,.row .ctm:last-child{margin:0}}
+</style></head>
+<body>
+  <section>
+    <h2>Intelligence <em>system</em></h2>
+    <div class="row" id="row"></div>
+  </section>
+<script>
+  const items = [
+    { title: 'Signal Engine', ring: 'sensing · interpreting · adapting · ', sym: 'sun' },
+    { title: 'Intelligence Core', ring: 'patterns · structure · direction · ', sym: 'star' },
+    { title: 'Insight Layer', ring: 'clarity · focus · decisions · ', sym: 'moon' },
+  ];
+  const SYM = {
+    star: '<path d="M200 140 L212 188 L260 200 L212 212 L200 260 L188 212 L140 200 L188 188 Z" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+    sun: '<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="200" cy="200" r="26"/>' +
+      Array.from({ length: 12 }, (_, i) => `<line x1="200" y1="160" x2="200" y2="146" transform="rotate(${i * 30} 200 200)"/>`).join('') + '</g>',
+    moon: '<path d="M222 160 A44 44 0 1 0 222 240 A34 34 0 1 1 222 160 Z" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  };
+  document.getElementById('row').innerHTML = items.map((it, i) => `
+    <a class="ctm" href="#" aria-label="${it.title}">
+      <svg viewBox="0 0 400 400">
+        <defs><path id="arc${i}" d="M50 200 A150 150 0 0 1 350 200"/><path id="ring${i}" d="M200 18 A182 182 0 1 1 199.9 18"/></defs>
+        <g class="disc">
+          <circle cx="200" cy="200" r="196" fill="#141414" stroke="currentColor" stroke-opacity=".45"/>
+          <circle cx="200" cy="200" r="170" fill="none" stroke="currentColor" stroke-opacity=".3"/>
+          <g class="spin" aria-hidden="true"><text class="ring-text"><textPath href="#ring${i}">${it.ring.repeat(4)}</textPath></text></g>
+          <text class="title" text-anchor="middle"><textPath href="#arc${i}" startOffset="50%">${it.title}</textPath></text>
+          ${SYM[it.sym]}
+        </g>
+      </svg>
+    </a>`).join('');
+</script>
+</body>
+</html>

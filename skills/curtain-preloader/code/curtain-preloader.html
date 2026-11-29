@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>curtain-preloader</title>
+<style>
+  :root{--layer:#141516}
+  html,body{margin:0;background:#e9e9e6;color:#141516;font-family:system-ui,sans-serif}
+  .loader{position:fixed;inset:0;z-index:50;background:var(--layer)}
+  .loader.done{visibility:hidden}
+  .word{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50%,-50%);white-space:nowrap;color:#fff;font-size:clamp(28px,4vw,52px);opacity:0}
+  .word-in{display:inline-block}
+  .dot{display:inline-block;margin-right:.75rem;font-size:.5em;vertical-align:middle}
+  .curve{position:absolute;left:0;bottom:0;width:100%;height:0;overflow:hidden;transform:translateY(99%)}
+  .oval{position:absolute;left:50%;width:150%;height:745%;border-radius:50%;background:var(--layer);transform:translate(-50%,-86.666%)}
+  main{max-width:64rem;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:1rem;padding:0 2rem;overflow:hidden}
+  .eyebrow{font-size:14px;text-transform:uppercase;letter-spacing:.1em;opacity:.6;margin:0}
+  h1{margin:0;font-weight:500;font-size:clamp(48px,9vw,140px);line-height:.95}
+  button{margin-top:1.5rem;width:fit-content;padding:.75rem 1.5rem;border:1px solid currentColor;border-radius:999px;background:none;font:inherit;font-size:14px;cursor:pointer}
+</style></head>
+<body>
+  <div class="loader" id="loader" aria-hidden="true">
+    <p class="word" id="word"><span class="dot">●</span><span id="label">Hello</span></p>
+    <div class="curve" id="curve"><div class="oval"></div></div>
+  </div>
+  <main id="main">
+    <p class="eyebrow" data-once-in>Freelance designer &amp; developer</p>
+    <h1 data-once-in>Making the web</h1>
+    <h1 data-once-in>feel staged.</h1>
+    <button data-once-in id="replay">Replay intro</button>
+  </main>
+<script>
+  const WORDS = ['Hello', 'Bonjour', 'Hola', 'Ciao', 'Hallo', 'Olá', 'Halo', 'Hej', 'Merhaba'];
+  const OUT = 'cubic-bezier(.22,1,.36,1)', INOUT = 'cubic-bezier(.83,0,.17,1)', EXPO = 'cubic-bezier(.16,1,.3,1)';
+  const loader = document.getElementById('loader'), curve = document.getElementById('curve');
+  const word = document.getElementById('word'), label = document.getElementById('label');
+  const items = [...document.querySelectorAll('[data-once-in]')], html = document.documentElement;
+  let timers = [], anims = [];
+
+  function clear() { timers.forEach(clearTimeout); anims.forEach(a => a.cancel()); timers = []; anims = []; }
+  function run() {
+    clear();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { loader.classList.add('done'); return; }
+    loader.classList.remove('done'); label.textContent = WORDS[0];
+    html.style.overflow = 'hidden'; html.style.cursor = 'wait';
+    const curveH = innerWidth > 540 ? '10vh' : '5vh';
+    anims.push(word.animate([{ opacity: 0, transform: 'translate(-50%,calc(-50% + 50px))' }, { opacity: 1, transform: 'translate(-50%,-50%)' }],
+      { duration: 800, delay: 500, easing: OUT, fill: 'both' }));
+    WORDS.forEach((w, i) => timers.push(setTimeout(() => { label.textContent = w; }, 900 + i * 150)));
+    const exit = 900 + WORDS.length * 150 + 200;
+    anims.push(loader.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], { duration: 800, delay: exit, easing: INOUT, fill: 'both' }));
+    anims.push(curve.animate([{ height: curveH }, { height: '0vh' }], { duration: 1000, delay: exit, easing: INOUT, fill: 'both' }));
+    timers.push(setTimeout(() => {
+      anims.push(word.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'linear', fill: 'forwards' }));
+      html.style.overflow = ''; html.style.cursor = '';
+    }, exit));
+    items.forEach((el, i) => anims.push(el.animate([{ transform: 'translateY(20vh)' }, { transform: 'none' }], { duration: 1500, delay: exit + i * 70, easing: EXPO, fill: 'both' })));
+    timers.push(setTimeout(() => loader.classList.add('done'), exit + 1000));
+  }
+  document.getElementById('replay').addEventListener('click', run);
+  run();
+</script>
+</body>
+</html>

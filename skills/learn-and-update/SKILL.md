@@ -76,4 +76,4 @@ git -C <repo> commit -m "vocab: <short summary>"
 git -C <repo> push
 ```
 
-After a push, remind the user: everyone who installed from the marketplace runs `/plugin marketplace update` (and restarts Claude Code) to get the new entries.
+After a push, remind the user that marketplace installations can run `/frontend-master:auto update` and then `/reload-plugins` to load the new entries. Installations that do not have the command yet can update via `/plugin` → **Marketplaces** → **frontend-master** → **Update marketplace**.

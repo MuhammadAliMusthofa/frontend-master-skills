@@ -9,7 +9,9 @@ A growing vocabulary of modern UI components, animations and effects for Claude 
 /plugin install frontend-master@frontend-master
 ```
 
-Get new entries later with `/plugin marketplace update` and restart Claude Code.
+Existing installations need one update through `/plugin` → **Marketplaces** → **frontend-master** → **Update marketplace** to receive the new update command. Run `/reload-plugins` if prompted.
+
+After that, run `/frontend-master:auto update` whenever you want the latest GitHub commit. Reload with `/reload-plugins` or open a new session after updating. The plugin follows marketplace commits without a separate release version.
 
 ## Use
 
@@ -17,6 +19,7 @@ Get new entries later with `/plugin marketplace update` and restart Claude Code.
 - `/frontend-master:vocab` — browse the catalogue. Or just describe what you want ("a hero with a split-text headline and a magnetic CTA") and the `vocab` router finds the entries.
 - `/frontend-master:style-leonardo` — a whole page look composed from entries.
 - `/frontend-master:learn-and-update <link | screenshot | video | code>` — study a reference and add entries. It proposes first and asks before committing or pushing.
+- `/frontend-master:auto update` — refresh the GitHub marketplace and update the installed plugin on demand.
 
 Vocabulary entries are `disable-model-invocation: true`: they cost no context until called. Only `vocab`, `learn-and-update` and the `style-*` skills are always visible to Claude.
 
@@ -35,6 +38,16 @@ Vocabulary entries are `disable-model-invocation: true`: they cost no context un
 | motion | velocity-marquee |
 | background | grain-overlay |
 | styles | style-leonardo |
+
+## Web demo gallery
+
+```sh
+npm run harness
+npm --prefix harness install
+npm --prefix harness run dev
+```
+
+Open `http://localhost:3100`, choose a demo, then select **Salin prompt** to copy its implementation prompt. Each demo can also open in its own tab. Run `npm run harness` again after changing or adding skills.
 
 ## Develop
 

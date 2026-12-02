@@ -10,8 +10,7 @@
     {
       "name": "frontend-master",
       "source": "./",
-      "description": "Modern UI vocabulary: components, animations and effects as callable skills.",
-      "version": "0.1.0"
+      "description": "Modern UI vocabulary: components, animations and effects as callable skills."
     }
   ]
 }

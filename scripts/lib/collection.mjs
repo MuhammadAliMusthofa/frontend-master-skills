@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseFrontmatter } from './frontmatter.mjs';
 
-export const META_SKILLS = ['vocab', 'learn-and-update'];
+export const META_SKILLS = ['vocab', 'learn-and-update', 'auto'];
 export const CATEGORIES = ['layout', 'component', 'motion', 'scroll', 'interaction', 'text', 'background', 'navigation'];
 export const ALLOWED_DEPS = ['none', 'lenis', 'motion', 'gsap'];
 export const REQUIRED_SECTIONS = [

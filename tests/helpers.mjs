@@ -48,6 +48,7 @@ export function makeSkill(dir, text, codeFiles = []) {
 
 export function validCollection() {
   return [
+    makeSkill('auto', '---\nname: auto\ndescription: Update the plugin.\n---\n# auto\n'),
     makeSkill('card-stack', entryFrontmatter({ name: 'card-stack', aliases: ['deck'], related: ['tilt-card'] }) + entryBody('card-stack')),
     makeSkill('learn-and-update', '---\nname: learn-and-update\ndescription: Learn things.\n---\n# learn\n'),
     makeSkill('style-demo', styleText('style-demo', ['card-stack', 'tilt-card'])),

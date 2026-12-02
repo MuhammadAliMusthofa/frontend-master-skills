@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadSkills } from './lib/collection.mjs';
+import { loadSkills, sectionText } from './lib/collection.mjs';
 import { extractCode } from './lib/extract.mjs';
 import { pascal } from './lib/names.mjs';
 
@@ -22,14 +22,21 @@ for (const s of entries) {
   const code = extractCode(s, join(skillsDir, s.dir), 'tsx');
   if (!code) { console.error(`${s.dir}: no React tsx found`); failed++; continue; }
   writeFileSync(join(genDir, `${pascal(s.dir)}.tsx`), code);
-  done.push(s.dir);
+  const recipe = sectionText(s.body, 'Recipe')?.trim();
+  const prompt = [
+    `Implement the ${s.dir} effect in my frontend. ${s.data.description}`,
+    'Use the existing project stack and design tokens. Preserve keyboard access, respect prefers-reduced-motion, and verify the result on desktop and mobile.',
+    recipe && `Implementation recipe:\n${recipe}`,
+  ].filter(Boolean).join('\n\n');
+  done.push({ name: s.dir, description: s.data.description, category: s.data.metadata.category, prompt });
 }
 const registry = [
   'import type { ComponentType } from "react";',
-  ...done.map(n => `import ${pascal(n)} from "./${pascal(n)}";`),
+  ...done.map(({ name }) => `import ${pascal(name)} from "./${pascal(name)}";`),
   '',
-  'export const entries: { name: string; Component: ComponentType }[] = [',
-  ...done.map(n => `  { name: "${n}", Component: ${pascal(n)} },`),
+  'export const entries: { name: string; description: string; category: string; prompt: string; Component: ComponentType }[] = [',
+  ...done.map(({ name, description, category, prompt }) =>
+    `  { name: ${JSON.stringify(name)}, description: ${JSON.stringify(description)}, category: ${JSON.stringify(category)}, prompt: ${JSON.stringify(prompt)}, Component: ${pascal(name)} },`),
   '];',
   '',
 ].join('\n');
